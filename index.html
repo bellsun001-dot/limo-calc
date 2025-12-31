@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>水泥厂立磨驱动节能计算器</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "Microsoft YaHei", sans-serif; background:#f5f7fb; margin:0; padding:20px;}
+    h1 { text-align:center; color:#1f2933; }
+    .container { max-width:900px; margin:0 auto; background:#fff; padding:20px 24px 30px; border-radius:10px; box-shadow:0 10px 30px rgba(15,23,42,0.15);}
+    .grid { display:grid; grid-template-columns:1.6fr 1fr 1.2fr; gap:8px; align-items:center; margin-bottom:8px; }
+    .grid-header { font-weight:600; color:#4b5563; border-bottom:1px solid #e5e7eb; padding-bottom:4px; margin-bottom:4px;}
+    label { color:#111827; font-size:14px;}
+    .hint { color:#6b7280; font-size:12px;}
+    input { width:100%; padding:6px 8px; border-radius:6px; border:1px solid #d1d5db; font-size:14px; box-sizing:border-box;}
+    input:focus { outline:none; border-color:#2563eb; box-shadow:0 0 0 1px rgba(37,99,235,0.3);}
+    .btn-row { text-align:center; margin:16px 0 12px;}
+    button { padding:8px 18px; border-radius:999px; border:none; cursor:pointer; font-size:14px; margin:0 6px;}
+    .primary { background:#2563eb; color:#fff;}
+    .secondary { background:#e5e7eb; color:#374151;}
+    .primary:hover { background:#1d4ed8;}
+    .secondary:hover { background:#d1d5db;}
+    .card-row { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; margin-top:10px;}
+    .card { background:#f9fafb; border-radius:10px; padding:10px 12px; border:1px solid #e5e7eb;}
+    .card-title { font-size:13px; color:#6b7280; margin-bottom:4px;}
+    .card-value { font-size:18px; font-weight:600; color:#111827;}
+    table { width:100%; border-collapse:collapse; margin-top:16px; font-size:13px;}
+    th, td { border:1px solid #e5e7eb; padding:6px 8px; text-align:center;}
+    th { background:#f3f4f6; color:#374151; }
+    .tag { font-size:11px; color:#6b7280;}
+    @media (max-width:720px){
+      .grid { grid-template-columns:1.5fr 0.9fr 1.1fr;}
+      .card-row { grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+  <h1>水泥厂立磨驱动节能计算器</h1>
+  <div class="container">
+    <div class="grid grid-header">
+      <div>参数</div>
+      <div>数值</div>
+      <div>说明</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>1. 电机额定功率 (kW)</label><br>
+        <span class="hint">从立磨主电机铭牌读取</span>
+      </div>
+      <div><input id="pRated" type="number" value="2000"></div>
+      <div class="hint">典型范围：1000–6000 kW</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>2. 变频器效率 (%)</label><br>
+        <span class="hint">VFD 综合效率</span>
+      </div>
+      <div><input id="etaVFD" type="number" value="97.5"></div>
+      <div class="hint">常见 97–98%</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>3. 异步电机效率 (%)</label><br>
+        <span class="hint">原系统电机效率</span>
+      </div>
+      <div><input id="etaAsync" type="number" value="92"></div>
+      <div class="hint">IE3 常见值约 92%</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>4. 减速箱效率 (%)</label><br>
+        <span class="hint">原系统减速机综合效率</span>
+      </div>
+      <div><input id="etaGear" type="number" value="95"></div>
+      <div class="hint">两级齿轮箱约 95%</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>5. 永磁电机效率 (%)</label><br>
+        <span class="hint">改造后永磁同步电机</span>
+      </div>
+      <div><input id="etaPM" type="number" value="96"></div>
+      <div class="hint">建议 95–97%</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>6. 年运行小时数 (h)</label><br>
+        <span class="hint">按全年统计</span>
+      </div>
+      <div><input id="hYear" type="number" value="5760"></div>
+      <div class="hint">例：16h × 360d = 5760h</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>7. 电价 (元/kWh)</label><br>
+        <span class="hint">综合平均电价</span>
+      </div>
+      <div><input id="price" type="number" value="0.85" step="0.01"></div>
+      <div class="hint">按最近电费单折算</div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <label>8. 平均负载率 (%)</label><br>
+        <span class="hint">按实际功率统计</span>
+      </div>
+      <div><input id="loadRate" type="number" value="80"></div>
+      <div class="hint">大多数在 75–85%</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="primary" onclick="calc()">计算</button>
+      <button class="secondary" onclick="resetForm()">重置为默认</button>
+    </div>
+
+    <div class="card-row">
+      <div class="card">
+        <div class="card-title">原系统年耗电量 (kWh)</div>
+        <div class="card-value" id="yOld">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">新系统年耗电量 (kWh)</div>
+        <div class="card-value" id="yNew">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">年节电量 (kWh)</div>
+        <div class="card-value" id="saveKwh">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">节电率</div>
+        <div class="card-value" id="saveRate">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">年节省电费 (元)</div>
+        <div class="card-value" id="saveMoneyYear">-</div>
+      </div>
+      <div class="card">
+        <div class="card-title">5年累计节省电费 (元)</div>
+        <div class="card-value" id="saveMoney5">-</div>
+      </div>
+    </div>
+
+    <table>
+      <tr>
+        <th></th>
+        <th>原系统</th>
+        <th>永磁直驱方案</th>
+        <th>改善值</th>
+      </tr>
+      <tr>
+        <td>系统总效率</td>
+        <td id="effOld">-</td>
+        <td id="effNew">-</td>
+        <td id="effGain">-</td>
+      </tr>
+      <tr>
+        <td>年耗电量 (kWh)</td>
+        <td id="tOld">-</td>
+        <td id="tNew">-</td>
+        <td id="tSave">-</td>
+      </tr>
+      <tr>
+        <td>年电费 (元)</td>
+        <td id="cOld">-</td>
+        <td id="cNew">-</td>
+        <td id="cSave">-</td>
+      </tr>
+    </table>
+
+    <p class="tag">公式说明：原系统等效效率 = 变频器效率 × 异步电机效率 × 减速箱效率；永磁系统等效效率 = 变频器效率 × 永磁电机效率。</p>
+  </div>
+
+<script>
+function toNum(id){ return parseFloat(document.getElementById(id).value); }
+
+function formatNum(x, digits){
+  if (!isFinite(x)) return "-";
+  return x.toLocaleString("zh-CN",{maximumFractionDigits:digits, minimumFractionDigits:digits});
+}
+
+function calc(){
+  const P = toNum("pRated");
+  const etaVFD = toNum("etaVFD")/100;
+  const etaAsync = toNum("etaAsync")/100;
+  const etaGear = toNum("etaGear")/100;
+  const etaPM = toNum("etaPM")/100;
+  const hYear = toNum("hYear");
+  const price = toNum("price");
+  const loadRate = toNum("loadRate")/100;
+
+  const effOld = etaVFD * etaAsync * etaGear;
+  const effNew = etaVFD * etaPM;
+
+  const yOld = P * loadRate * hYear / effOld;
+  const yNew = P * loadRate * hYear / effNew;
+  const saveKwh = yOld - yNew;
+  const saveRate = saveKwh / yOld;
+  const moneyOld = yOld * price;
+  const moneyNew = yNew * price;
+  const moneySave = saveKwh * price;
+  const moneySave5 = moneySave * 5;
+
+  document.getElementById("yOld").textContent = formatNum(yOld,0);
+  document.getElementById("yNew").textContent = formatNum(yNew,0);
+  document.getElementById("saveKwh").textContent = formatNum(saveKwh,0);
+  document.getElementById("saveRate").textContent = (saveRate*100).toFixed(1) + "%";
+  document.getElementById("saveMoneyYear").textContent = formatNum(moneySave,0);
+  document.getElementById("saveMoney5").textContent = formatNum(moneySave5,0);
+
+  document.getElementById("effOld").textContent = (effOld*100).toFixed(2) + "%";
+  document.getElementById("effNew").textContent = (effNew*100).toFixed(2) + "%";
+  document.getElementById("effGain").textContent = ((effNew-effOld)*100).toFixed(2) + "个百分点";
+
+  document.getElementById("tOld").textContent = formatNum(yOld,0);
+  document.getElementById("tNew").textContent = formatNum(yNew,0);
+  document.getElementById("tSave").textContent = formatNum(saveKwh,0);
+
+  document.getElementById("cOld").textContent = formatNum(moneyOld,0);
+  document.getElementById("cNew").textContent = formatNum(moneyNew,0);
+  document.getElementById("cSave").textContent = formatNum(moneySave,0);
+}
+
+function resetForm(){
+  document.getElementById("pRated").value = 2000;
+  document.getElementById("etaVFD").value = 97.5;
+  document.getElementById("etaAsync").value = 92;
+  document.getElementById("etaGear").value = 95;
+  document.getElementById("etaPM").value = 96;
+  document.getElementById("hYear").value = 5760;
+  document.getElementById("price").value = 0.85;
+  document.getElementById("loadRate").value = 80;
+  ["yOld","yNew","saveKwh","saveRate","saveMoneyYear","saveMoney5",
+   "effOld","effNew","effGain","tOld","tNew","tSave","cOld","cNew","cSave"
+  ].forEach(id=>document.getElementById(id).textContent="-");
+}
+</script>
+</body>
+</html>
